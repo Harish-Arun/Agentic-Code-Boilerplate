@@ -1,0 +1,119 @@
+Infra level
+
+1. Do we need four containers? API, Agents, Mcp-tools, frontend
+   or can we make it into two? backend (backend service(which have all api, agents and tools folders), frontend. = two containers
+		api and agents in a container, mcp-tools in a continaer
+
+2. Need to change the schema for backend database. (now its using simple schema).
+
+3. Need to change backend database and checkpointer to mongodb, documentdb compatible.
+
+4. Do we need to use ORM/ODM like beanie (eg, hibernate for java)
+
+5. Need to add thought tokens in db and as well as frontend.
+
+6. Need to add an function before processing that determines if its processible or not? 
+	Criteria;
+	i. filename should be with _305_ which indiciates it from chaps line.
+	ii. we need to send to llm ask it to analyse and see if its a truely a chaps payments , then check if its a multiple payments in a single pdf.
+
+	if all these criteria satisfies, then its eligible for processing otherwise decline.
+
+=== post extraction component
+
+7. The files that get uploaded should be directly saved in mongodb. Going forward, there should not be any data being saved in local file directory.
+=== change, read it from s3 and save the instance/link onto db  (s3 base path, store in config) (relative path in db)
+
+8. For MCP server, do we need different mcp servers for different tools? Or single mcp server that can have multiple tools.
+=== single mcp server
+
+9. Need to have a single bash/docker up command that spins up all the relevant docker images and containers in local.
+=== yes
+
+Backend level
+
+1. Need to decouple/ rewrite codes on api,agent,mcp as most of the codes are being dumped onto main.py (increases code complexity).
+==== yes
+
+2. Need to handle exception handling much better, one of the exception thats been caught is, When some process failed lets says extraction of fields (it should stay back to ingesting phase, instead it moving to keyer_review stage but in backend its failing with an exception).
+==== yes
+
+3. Do we have to consider polling for docs update? (alternates, SSE, web-sockets, gRPC).
+=== use streams and ms to send updates to UI
+
+4. Most of the codes are buffed with 200+ lines of code.. which need to be debuffed.
+=== yes
+
+5. In gemini rest file, we have added a code complexity of create a basic gemini request rest, then for each and every tool call, we have several different function like detect signature, extract payments, the ultimate idea of this function is to have a single gemini_rest file... and invoke that function directly in tools. (how do we achieve it? Only by making everything: prompts, hyperparameters, etc. config driven).
+
+
+6. both in extraction and signature detection we need to have common (predict it in normalized 0-1000} format and convert it into actual cords with (length x width)
+
+7. in signature detection we need to add few more fields which includes,
+**Output for each signature box: **
+"page_number": 1,
+"signer name" • "Printed name if visible nearby, or null" ,
+"bounding_box": [x_min, y_min, x_max, y_max],
+" signature_type": "customer" | "staff initiator" | "staff authorizer" I
+"confidence": 0.0-l.0,
+"description" • "Brief location description",
+"date": "Date near the signature if visible (DD/t•V4/YYYY), or null",
+" sort _ code": "Sort code if visible near the signature, or null",
+" unknown " ,
+"account number": "Account number - if visible (customer signatures only) then copy from debitor account number,
+" isv number" :
+"ISV/staff reference number if visible (staff signatures only), or null"
+or null",
+	Note: if the signature is staff_initator, staff_authorizer type, then the pdf wont have the sort_code to it, (we need to use predetermined sort code by analysing the debitor bank, (if NatWest: 123456, RBS:987654, UBN: 112233.... But this shouldn't be embedded in the prompt instead should have been set via config... so that if we have to change something we can easily do.)) 
+
+8. Need to revist on signature metrics,
+	i. Do we need all the 7 metrices been implemented?
+	ii. Add much more detailed reasoning of why that scoring?
+	iii. Collate the results and call llm to explain with the resulting json... more like humanify the json response.
+	iv. Explain the penalties applied with more details
+
+9. Is my project tightly coupled? can i include new changes and tool lets says account check, fraud check etc... if i planned to add it in later stage? if so how easy or difficult to make those changes in the code... (we need to make it easier.... Should change codes in multiple places (would vouch for config driven plus add relevant py file for extended tool sets)
+
+10. Currently everything is in SQLite based interface... but we need to move on to  mongodb based throughout.
+
+11. As per dispersion of duties policies.... We need to have each review done by different person... (even if that account have all permission, he shouldn't be able to work as keyer, authenticator, and verifier in the same payment).
+
+12. Need to clarify on how to generate the document id..( right now its applying its own logic).
+
+13. Need to use Pytest for writing ut and api testing. (enables TDD and makes the code robust).
+
+14. at the end completed state. (the completed documents should be visble to everyone irrespective of their role.
+
+15. There are some shared files thats been used across the application, (which have been imported using sys.path())... We need to import and use those files in a better way, because IDE couldnt able to resolve the imports if we do it in sys.path way.
+
+frontend
+
+1. Need to add SSO based login with AD groups assigned to the respective user (which we need to do it, when we deploy that app.) (how do we do it)?
+
+2. We need to strictly make the document-view unreadable for the person without that role (example, the keyer guy shouldn't be able to access the document view of the document which is in auth queue)
+
+3. As we have a flag which says can be processed? the files that are eligible for processing should go via this queue. Else we shouldn't even pass it forward.  
+
+4. We should compulsorily get a feedback for each instances, without feedback we should let them proceed it to next queue.
+
+5. changes made by human on top of ai's judgement, should be persisted properly onto db and checkpointers. Similarly feedbacks.
+
+6. In keyer, in signature detection, we need to display the detected signature in a better way (which should include name, type, sort code, account number, etc). whereas we should show the signature alone now.
+
+7. We are doing fetch reference signature once per entire signature lists... (instead we should be doing fetch reference signature, for every signature).
+
+
+8. Once, the validator gives proceed... we need to persist all those signature results in checkpointers as well as db properly.
+
+9. verifier, he would not be able to change anything... he will have a readonly view on the entire result. He have to verify it then proceed with submit.
+
+10. On completed payments, all the details of the payments, ie. extraction authentication and verification must be displayed with a verbose view....
+all the notes/feedbacks present in a list like view.
+
+11. for document lister, we are using polling mechanism to see the docs... is there a better way to invoke ( need to investigate on (sse, gprc, web-sockets) client side
+
+12. Codes are blotted with soo much lines of codes in single file.. so have to logically separate it into multiple.
+
+13. If we need state management in frontend, we have to use redux-toolkit, which provides easier state management service and also easy to read and reliable to use.
+
+14. We need an audit trail column for special users.. who can see the list of changes that happened onto the payment instruction... and a verbose trails of what happened in each and every step (also meta data like, model, tokens used,results, time taken, etc...)

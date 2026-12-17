@@ -6,7 +6,7 @@ A modular, containerized, config-driven boilerplate for intelligent document pro
 
 ```bash
 # Clone and navigate
-cd nnp-ai
+cd mmp-ai
 
 # Copy environment template
 cp .env.example .env
@@ -55,7 +55,7 @@ docker-compose ps
 ## 📁 Project Structure
 
 ```
-nnp-ai/
+mmp-ai/
 ├── docker-compose.yml      # Container orchestration
 ├── .env.example            # Environment template
 ├── config/
@@ -87,7 +87,7 @@ database:
 ```yaml
 # config/app_config.yaml
 llm:
-  provider: "gemini"  # mock, gemini, openai, azure
+  provider: "gemini"  # gemini, openai, azure
   gemini:
     api_key: "${GEMINI_API_KEY}"
 ```
@@ -134,35 +134,99 @@ docker-compose up -d --build api-service
 
 ---
 
-## 🧪 Local Development
+## 🧪 Local Development (Without Docker)
 
-### API Service
-```bash
-cd api-service
-pip install -r requirements.txt
+Run the following services from separate PowerShell terminals. Start them in this order:
+
+1. MCP Tools
+2. Agents
+3. API Service
+4. Frontend
+
+### 1. Prepare environment
+
+From the project root, create the local environment file if it does not exist:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Set your Gemini credentials in `.env`:
+
+```dotenv
+LLM_PROVIDER=gemini
+GEMINI_MODEL=gemini-3-flash-preview
+GENAI_SERVICE_ACCOUNT=your-service-account
+GENAI_SERVICE_ACCOUNT_PASSWORD=your-password
+```
+
+For local development without Docker, service URLs must use `localhost`, not the Docker container names:
+
+```dotenv
+AGENTS_SERVICE_URL=http://localhost:8001
+MCP_SERVICE_URL=http://localhost:8002
+```
+
+### 2. MCP Tools — Terminal 1
+
+```powershell
+cd "e:\NatWest\Engineering Practice\langchain\nnp-ai\mcp-tools"
+python -m pip install -r requirements.txt
+python main.py --transport sse --host 0.0.0.0 --port 8002
+```
+
+Health check: http://localhost:8002/health
+
+### 3. Agents — Terminal 2
+
+```powershell
+cd "e:\NatWest\Engineering Practice\langchain\nnp-ai\agents"
+python -m pip install -r requirements.txt
 python main.py
 ```
 
-### Agents
-```bash
-cd agents
-pip install -r requirements.txt
+Health check: http://localhost:8001/health
+
+### 4. API Service — Terminal 3
+
+```powershell
+cd "e:\NatWest\Engineering Practice\langchain\nnp-ai\api-service"
+python -m pip install -r requirements.txt
 python main.py
 ```
 
-### MCP Tools
-```bash
-cd mcp-tools
-pip install -r requirements.txt
-python main.py
-```
+API documentation: http://localhost:8000/docs
 
-### Frontend
-```bash
-cd frontend
-npm install
+Health check: http://localhost:8000/health
+
+### 5. Frontend — Terminal 4
+
+```powershell
+cd "e:\NatWest\Engineering Practice\langchain\nnp-ai\frontend"
+pm install
 npm run dev
 ```
+
+Frontend: http://localhost:5173
+
+### Optional: run MCP with the HTTP transport
+
+The MCP client currently expects an SSE endpoint. Use the default command below unless the client configuration has been changed:
+
+```powershell
+python main.py --transport sse --host 0.0.0.0 --port 8002
+```
+
+### Local service ports
+
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:5173 |
+| API | http://localhost:8000 |
+| Agents | http://localhost:8001 |
+| MCP Tools | http://localhost:8002 |
+
+To stop a service, press `Ctrl+C` in its terminal. Keep the MCP Tools, Agents, API, and Frontend terminals running while using the application.
 
 ---
 
@@ -174,6 +238,9 @@ npm run dev
 - `GET /documents/{id}` - Get document
 - `PATCH /documents/{id}` - Update document
 - `DELETE /documents/{id}` - Delete document
+- `GET /documents/{id}/status-history` - Get document status timeline
+- `GET /documents/{id}/operation` - Get latest software operation event
+- `GET /documents/operations/list` - List software operation events
 
 ### Processing
 - `POST /process/document` - Start processing

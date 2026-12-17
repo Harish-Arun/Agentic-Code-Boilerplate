@@ -118,8 +118,17 @@ class ApiService {
             method: 'POST',
             body: JSON.stringify({
                 document_id: documentId,
-                run_extraction: true,
-                run_signature_verification: true
+            })
+        })
+    }
+
+    async resumeDocument(documentId, humanRole, modifications = {}) {
+        return this.request('/process/resume', {
+            method: 'POST',
+            body: JSON.stringify({
+                document_id: documentId,
+                human_role: humanRole,
+                modifications,
             })
         })
     }
@@ -131,6 +140,54 @@ class ApiService {
     async rerunProcessing(documentId, step = 'all') {
         return this.request(`/process/rerun/${documentId}?step=${step}`, {
             method: 'POST'
+        })
+    }
+
+    async getDocumentStatusHistory(documentId, limit = 100, offset = 0) {
+        return this.request(`/documents/${documentId}/status-history?limit=${limit}&offset=${offset}`)
+    }
+
+    async getDocumentOperation(documentId) {
+        return this.request(`/documents/${documentId}/operation`)
+    }
+
+    async listOperations(status = null, limit = 100, offset = 0) {
+        let url = `/documents/operations/list?limit=${limit}&offset=${offset}`
+        if (status) {
+            url += `&status=${status}`
+        }
+        return this.request(url)
+    }
+
+    // ============================================
+    // Signature Authentication Endpoints
+    // ============================================
+
+    async verifySignature(documentId, signatureIndex, referenceBlob, referenceId, referenceMimeType = 'image/png', referenceSignerName = '') {
+        return this.request('/process/verify', {
+            method: 'POST',
+            body: JSON.stringify({
+                document_id: documentId,
+                signature_index: signatureIndex,
+                reference_blob: referenceBlob,
+                reference_id: referenceId,
+                reference_mime_type: referenceMimeType,
+                reference_signer_name: referenceSignerName,
+            })
+        })
+    }
+
+    // ============================================
+    // ISV (Signature Reference) Endpoints
+    // ============================================
+
+    async lookupISV(accountNumber, sortCode) {
+        return this.request('/documents/isv/lookup', {
+            method: 'POST',
+            body: JSON.stringify({
+                account_number: accountNumber,
+                sort_code: sortCode
+            })
         })
     }
 
