@@ -22,7 +22,7 @@ Created a complete, containerized, config-driven boilerplate for the Manual Paym
 ## Project Structure
 
 ```
-nnp-ai/
+mmp-ai/
 ├── docker-compose.yml              # Orchestrates all 4 containers
 ├── .env.example                    # Environment template
 ├── config/
@@ -112,7 +112,7 @@ prompts:
 
 ### Quick Start
 ```bash
-cd nnp-ai
+cd mmp-ai
 cp .env.example .env
 docker-compose up -d
 ```

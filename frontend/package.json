@@ -1,7 +1,7 @@
 {
-  "name": "nnp-ai-frontend",
+  "name": "mmp-ai-frontend",
   "version": "1.0.0",
-  "description": "NNP-AI OPS Portal Frontend",
+  "description": "MMP-AI OPS Portal Frontend",
   "private": true,
   "type": "module",
   "scripts": {

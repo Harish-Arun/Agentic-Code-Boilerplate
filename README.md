@@ -6,7 +6,7 @@ A modular, containerized, config-driven boilerplate for intelligent document pro
 
 ```bash
 # Clone and navigate
-cd nnp-ai
+cd mmp-ai
 
 # Copy environment template
 cp .env.example .env
@@ -55,7 +55,7 @@ docker-compose ps
 ## 📁 Project Structure
 
 ```
-nnp-ai/
+mmp-ai/
 ├── docker-compose.yml      # Container orchestration
 ├── .env.example            # Environment template
 ├── config/

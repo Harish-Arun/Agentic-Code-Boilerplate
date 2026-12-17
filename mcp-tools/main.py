@@ -1,5 +1,5 @@
 """
-NNP-AI MCP Tools Service - FastMCP tool server.
+MMP-AI MCP Tools Service - FastMCP tool server.
 
 Hosts pluggable tools for the agentic pipeline.
 Uses FastMCP's built-in HTTP transport - no separate FastAPI needed.
@@ -44,7 +44,7 @@ from tools.signature_verification_tool import register_signature_verification_to
 config = get_config()
 
 # Create FastMCP server
-mcp = FastMCP(name="nnp-ai-tools")
+mcp = FastMCP(name="mmp-ai-tools")
 
 
 # ============================================
@@ -64,7 +64,7 @@ async def health_check(request: Request) -> JSONResponse:
 async def root(request: Request) -> JSONResponse:
     """Root endpoint with service info."""
     return JSONResponse({
-        "service": "NNP-AI MCP Tools",
+        "service": "MMP-AI MCP Tools",
         "version": "1.0.0",
         "transport": config.mcp.server.transport,
         "enabled_tools": config.mcp.tools.enabled,
@@ -132,7 +132,7 @@ if __name__ == "__main__":
     import argparse
     from pathlib import Path
     
-    parser = argparse.ArgumentParser(description="NNP-AI MCP Tools Server")
+    parser = argparse.ArgumentParser(description="MMP-AI MCP Tools Server")
     parser.add_argument(
         "--transport", 
         choices=["http", "sse", "stdio"], 
